@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>GPT 图片生成</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">G</div>
+      <div>
+        <div class="title">GPT 图片生成</div>
+        <div class="subtitle" id="userIdLabel">sk-***</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabNav">
+      <a href="#tab-basic" class="active" data-tab="basic">基础生图</a>
+      <a href="#tab-edit1" data-tab="edit1">单图编辑</a>
+      <a href="#tab-editN" data-tab="editN">多图编辑</a>
+      <a href="#tab-queue" data-tab="queue">任务队列</a>
+      <a href="#tab-images" data-tab="images">图片管理</a>
+      <a href="#tab-api" data-tab="api">API 对接</a>
+    </nav>
+    <div class="topbar-right">
+      <div class="wallet">
+        <span class="label">钱包余额</span>
+        <span class="amount" id="walletBalance">0.00</span>
+      </div>
+      <button class="btn" id="topupBtn">余额充值</button>
+      <a class="btn" href="/settings">修改 API Key</a>
+      <a class="btn" href="/admin" id="adminLink" style="display:none;">管理后台</a>
+      <button class="btn btn-danger" id="logoutBtn">退出</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 基础生图 -->
+    <section class="tab-pane active" id="tab-basic">
+      <div class="workspace">
+        <!-- 左：尺寸/质量/模型 -->
+        <div class="panel">
+          <div class="panel-title">
+            <h2>尺寸和质量</h2>
+            <span class="meta">当前：<span id="sizeCurrentLabel">自动</span></span>
+          </div>
+          <div class="section-label">图片尺寸</div>
+          <div class="size-grid" id="sizeGrid">
+            <div class="size-card" data-size="1024x1024"><div class="size">1024x1024</div><div class="ratio">1:1</div></div>
+            <div class="size-card" data-size="2048x2048"><div class="size">2048x2048</div><div class="ratio">1:1</div></div>
+            <div class="size-card" data-size="1536x1024"><div class="size">1536x1024</div><div class="ratio">3:2</div></div>
+            <div class="size-card" data-size="2048x1152"><div class="size">2048x1152</div><div class="ratio">16:9</div></div>
+            <div class="size-card" data-size="1024x1536"><div class="size">1024x1536</div><div class="ratio">2:3</div></div>
+            <div class="size-card" data-size="1152x2048"><div class="size">1152x2048</div><div class="ratio">9:16</div></div>
+            <div class="size-card full active" data-size="auto"><div class="size">自动</div><div class="ratio">自适应</div></div>
+          </div>
+          <div class="section-label">自定义尺寸</div>
+          <div class="custom-row">
+            <div class="field">
+              <label>自定义宽度</label>
+              <input type="number" id="customW" placeholder="宽" min="64" />
+            </div>
+            <div class="field">
+              <label>自定义高度</label>
+              <input type="number" id="customH" placeholder="高" min="64" />
+            </div>
+          </div>
+          <div class="hint">比例：自动识别</div>
+          <div class="section-label">图片质量</div>
+          <div class="quality-row" id="qualityRow">
+            <div class="seg" data-quality="low">低</div>
+            <div class="seg" data-quality="medium">标准</div>
+            <div class="seg" data-quality="high">高</div>
+            <div class="seg active" data-quality="auto">自动</div>
+          </div>
+          <div class="section-label">模型 / 数量</div>
+          <div class="model-row">
+            <div class="field">
+              <select id="modelSelect"></select>
+            </div>
+            <div class="field">
+              <input type="number" id="nInput" value="1" min="1" max="4" />
+            </div>
+          </div>
+          <a class="btn btn-block" href="https://aiart.pics" target="_blank" rel="noopener" style="margin-top:14px; text-align:center; display:block; color:#4b5fde;">生成提示词参考 ↗</a>
+        </div>
+
+        <!-- 中：提示词 -->
+        <div class="panel prompt-box">
+          <div class="panel-title">
+            <h2>创意描述</h2>
+            <span class="link" id="inspirationBtn">灵感配方</span>
+          </div>
+          <textarea id="promptInput" placeholder="例如：生成一个 25 岁的真人女孩，御姐风，然后正在给自己自拍"></textarea>
+          <div style="margin-top: 14px;">
+            <button class="btn btn-primary btn-block" id="generateBtn">开始生成</button>
+            <div class="progress-wrap" id="progressWrap" style="display:none;">
+              <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="progress-text" id="progressText">已加入队列…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：结果 -->
+        <div class="panel">
+          <div class="panel-title">
+            <h2>生成结果</h2>
+            <span class="link" id="clearResultBtn">清空</span>
+          </div>
+          <div id="resultArea">
+            <div class="result-empty">暂无生成结果，填写描述并点击「开始生成」</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 占位 tab -->
+    <section class="tab-pane" id="tab-edit1">
+      <div class="placeholder-pane"><h3>单图编辑</h3><p>该功能稍后开放</p></div>
+    </section>
+    <section class="tab-pane" id="tab-editN">
+      <div class="placeholder-pane"><h3>多图编辑</h3><p>该功能稍后开放</p></div>
+    </section>
+    <section class="tab-pane" id="tab-queue">
+      <div class="placeholder-pane"><h3>任务队列</h3><p>当前为同步模式，请在主面板查看进度</p></div>
+    </section>
+    <section class="tab-pane" id="tab-images">
+      <div class="settings-wrap">
+        <h1>图片管理</h1>
+        <p style="color:#6b7280;">仅显示当前账号生成的图片。点击图片可放大查看与下载。</p>
+        <div id="historyList"></div>
+      </div>
+    </section>
+    <section class="tab-pane" id="tab-api">
+      <div class="placeholder-pane"><h3>API 对接</h3><p>请前往「修改 API Key」配置各模型的密钥与 Base URL</p></div>
+    </section>
+  </main>
+
+  <!-- 充值弹窗 -->
+  <div class="modal-mask" id="topupModal" style="display:none;">
+    <div class="modal">
+      <h3>余额充值（本地）</h3>
+      <p style="color:#6b7280;font-size:13px;margin-top:0;">本系统不接入支付，仅本地记账用于演示。</p>
+      <div class="field">
+        <label>金额</label>
+        <input type="number" id="topupAmount" value="50" min="1" max="10000" />
+      </div>
+      <div class="actions">
+        <button class="btn" id="topupCancel">取消</button>
+        <button class="btn btn-primary" id="topupConfirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图片放大查看 -->
+  <div class="modal-mask viewer-mask" id="viewerModal" style="display:none;">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <span class="viewer-name" id="viewerName"></span>
+        <div class="viewer-actions">
+          <a class="btn" id="viewerDownload" download>下载</a>
+          <button class="btn" id="viewerClose">关闭</button>
+        </div>
+      </div>
+      <div class="viewer-body"><img id="viewerImg" alt="preview" /></div>
+    </div>
+  </div>
+
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/index.js"></script>
+</body>
+</html>

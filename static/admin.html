@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>管理后台 - GPT 图片生成</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">G</div>
+      <div>
+        <div class="title">管理后台</div>
+        <div class="subtitle">所有用户的日志与图片</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a href="/" >返回工作台</a>
+    </nav>
+    <div class="topbar-right">
+      <button class="btn btn-danger" id="logoutBtn">退出</button>
+    </div>
+  </header>
+
+  <div class="settings-wrap">
+    <div class="flash" id="flash" style="display:none;"></div>
+
+    <h1>用户列表</h1>
+    <div id="userTableWrap"></div>
+
+    <h1 style="margin-top:32px;">升级包上传</h1>
+    <div class="model-card">
+      <p style="color:#6b7280; margin-top:0;">用于后续 v1.2.0 在线升级。当前版本只保存升级包与元数据，不会自动执行升级。</p>
+      <div class="row" style="grid-template-columns: 1fr 160px 1fr auto;">
+        <div class="field">
+          <label>升级包文件</label>
+          <input type="file" id="upgradeFile" accept=".zip,.tar,.gz,.tgz,.bz2,.xz,.7z" />
+        </div>
+        <div class="field">
+          <label>目标版本</label>
+          <input type="text" id="upgradeVersion" placeholder="例如 v1.2.0" />
+        </div>
+        <div class="field">
+          <label>备注</label>
+          <input type="text" id="upgradeNote" placeholder="例如 Debian 13 生产包" />
+        </div>
+        <button class="btn btn-primary" id="uploadUpgradeBtn">上传升级包</button>
+      </div>
+    </div>
+    <div id="upgradeList"></div>
+
+    <h1 style="margin-top:32px;">全部生成日志</h1>
+    <div class="filter-bar">
+      <div class="field">
+        <label>用户</label>
+        <select id="filterUser"><option value="">全部用户</option></select>
+      </div>
+      <div class="field">
+        <label>起始日期</label>
+        <input type="date" id="filterFrom" />
+      </div>
+      <div class="field">
+        <label>结束日期</label>
+        <input type="date" id="filterTo" />
+      </div>
+      <div class="field">
+        <label>条数</label>
+        <input type="number" id="filterLimit" value="200" min="1" max="1000" />
+      </div>
+      <button class="btn btn-primary" id="applyFilter">应用筛选</button>
+      <button class="btn" id="resetFilter">重置</button>
+    </div>
+    <div id="genList"></div>
+  </div>
+
+  <!-- 图片查看器 -->
+  <div class="modal-mask viewer-mask" id="viewerModal" style="display:none;">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <span class="viewer-name" id="viewerName"></span>
+        <div class="viewer-actions">
+          <a class="btn" id="viewerDownload" download>下载</a>
+          <button class="btn" id="viewerClose">关闭</button>
+        </div>
+      </div>
+      <div class="viewer-body"><img id="viewerImg" alt="preview" /></div>
+    </div>
+  </div>
+
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

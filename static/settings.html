@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>API 设置 - GPT 图片生成</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">G</div>
+      <div>
+        <div class="title">API 设置</div>
+        <div class="subtitle">每个模型独立配置 Key 与 Base URL</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a href="/" >返回工作台</a>
+    </nav>
+    <div class="topbar-right">
+      <button class="btn btn-danger" id="logoutBtn">退出</button>
+    </div>
+  </header>
+  <div class="settings-wrap">
+    <div class="flash" id="flash" style="display:none;"></div>
+    <h1>模型 API 配置</h1>
+    <p style="color:#6b7280;">每个模型独立保存自己的 API Key 与 Base URL。Base URL 为各平台中转站根地址，如 <code>https://example.com</code>，系统会自动拼接 <code>/v1/...</code>。</p>
+    <div id="modelList"></div>
+
+    <h1 style="margin-top:32px;">修改密码</h1>
+    <div class="model-card">
+      <div class="row" style="grid-template-columns: 1fr 1fr 1fr auto;">
+        <div class="field">
+          <label>原密码</label>
+          <input type="password" id="oldPassword" placeholder="输入当前密码" />
+        </div>
+        <div class="field">
+          <label>新密码</label>
+          <input type="password" id="newPassword" placeholder="至少 6 位" />
+        </div>
+        <div class="field">
+          <label>确认新密码</label>
+          <input type="password" id="confirmPassword" placeholder="再次输入新密码" />
+        </div>
+        <button class="btn btn-primary" id="changePwBtn">修改密码</button>
+      </div>
+    </div>
+  </div>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/settings.js"></script>
+</body>
+</html>
